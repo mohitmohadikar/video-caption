@@ -1,0 +1,56 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Video Captioning (Whisper) — Demo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Video Captioning</h1>
+      <form id="uploadForm" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+        <label class="file-label">
+          <input type="file" name="video" accept="video/*" required />
+          Choose a video (mp4 / mov / mkv / webm / avi)
+        </label>
+        <button type="submit" id="uploadBtn">Upload & Transcribe</button>
+      </form>
+
+      <div id="status" class="status" style="display:none;">Processing… this may take a while (model loads first time)</div>
+
+      {% if video_url %}
+      <section class="result">
+        <h2>Player</h2>
+        <video controls width="720" id="player">
+          <source src="{{ video_url }}" />
+          {% if vtt_url %}
+          <track label="Subtitles" kind="subtitles" srclang="en" src="{{ vtt_url }}" default>
+          {% endif %}
+        </video>
+
+        <div class="downloads">
+          {% if srt_url %}<a href="{{ srt_url }}">Download .srt</a>{% endif %}
+          {% if vtt_url %} · <a href="{{ vtt_url }}">Download .vtt</a>{% endif %}
+          {% if txt_url %} · <a href="{{ txt_url }}">Download transcript</a>{% endif %}
+        </div>
+
+        <h3>Transcript</h3>
+        <pre class="transcript">{{ transcript }}</pre>
+      </section>
+      {% endif %}
+    </div>
+
+    <script>
+      const form = document.getElementById('uploadForm')
+      const status = document.getElementById('status')
+      const btn = document.getElementById('uploadBtn')
+      form.addEventListener('submit', () => {
+        status.style.display = 'block'
+        btn.disabled = true
+        btn.innerText = 'Uploading...'
+      })
+    </script>
+  </body>
+</html>
